@@ -6,6 +6,7 @@ on:
 concurrency: dbt_integration_tests
 
 permissions:
+  contents: read
   id-token: write   # This is required for requesting the JWT
 
 
@@ -72,7 +73,7 @@ jobs:
       fail-fast: false
       matrix:
         dbt_version: ["1.*"]
-        warehouse: ["bigquery", "snowflake", "databricks", "spark_iceberg"] # TODO: Add RS self-hosted runner
+        warehouse: ["bigquery", "snowflake", "databricks", "redshift", "spark_iceberg"]
 
     steps:
       - name: Check out
@@ -149,6 +150,10 @@ jobs:
           docker compose up -d --no-build
           echo "Waiting for Spark services to start..."
           sleep 90
+
+      - name: Open Redshift tunnel
+        if: matrix.warehouse == 'redshift'
+        uses: snowplow/dbt-snowplow-utils/.github/actions/setup-redshift@25639dfa05fdc516588737a71f54c5bcb5d90da3
 
       - name: "Pre-test: Drop ci schemas"
         run: |
