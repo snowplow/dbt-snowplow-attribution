@@ -169,17 +169,19 @@ You may obtain a copy of the Snowplow Personal and Academic License Version 1.0 
       create schema if not exists {{target.schema}};
   {% endset %}
 
-  -- create the udfs (as permanent UDFs)
-  {% do run_query(create_schema) %} -- run this FIRST before the rest get run
-  {% do run_query(trim_long_path) %}
-  {% do run_query(remove_if_not_all) %}
-  {% do run_query(remove_if_last_and_not_all) %}
-  {% do run_query(unique) %}
-  {% do run_query(exposure) %}
-  {% do run_query(first) %}
-  {% do run_query(frequency) %}
-  -- have to return some valid sql
-  select 1;
+  {% if execute %}
+    -- create the udfs (as permanent UDFs)
+    {% do run_query(create_schema) %} -- run this FIRST before the rest get run
+    {% do run_query(trim_long_path) %}
+    {% do run_query(remove_if_not_all) %}
+    {% do run_query(remove_if_last_and_not_all) %}
+    {% do run_query(unique) %}
+    {% do run_query(exposure) %}
+    {% do run_query(first) %}
+    {% do run_query(frequency) %}
+    -- have to return some valid sql
+    select 1;
+  {% endif %}
 
 {% endmacro %}
 
@@ -337,15 +339,17 @@ You may obtain a copy of the Snowplow Personal and Academic License Version 1.0 
       create schema if not exists {{target.schema}};
   {% endset %}
 
-  -- create the udfs (as permanent UDFs)
-  {% do run_query(create_schema) %} -- run this FIRST before the rest get run
-  {% do run_query(trim_long_path) %}
-  {% do run_query(remove_if_not_all) %}
-  {% do run_query(remove_if_last_and_not_all) %}
-  {% do run_query(unique) %}
-  {% do run_query(exposure) %}
-  {% do run_query(first) %}
-  {% do run_query(frequency) %}
-  -- have to return some valid sql
-  select 1;
+  {% if execute %}
+    -- create the udfs (as permanent UDFs)
+    {% do run_query(create_schema) %} -- run this FIRST before the rest get run
+    {% do run_query(trim_long_path) %}
+    {% do run_query(remove_if_not_all) %}
+    {% do run_query(remove_if_last_and_not_all) %}
+    {% do run_query(unique) %}
+    {% do run_query(exposure) %}
+    {% do run_query(first) %}
+    {% do run_query(frequency) %}
+    -- have to return some valid sql
+    select 1;
+  {% endif %}
 {% endmacro %}

@@ -9,7 +9,7 @@ You may obtain a copy of the Snowplow Personal and Academic License Version 1.0 
     materialized='incremental', 
     full_refresh=snowplow_attribution.allow_refresh(), 
     on_schema_change='append_new_columns', 
-    pre_hook="{{ source_checks() }}", 
+    pre_hook="{{ snowplow_attribution.source_checks() }}",
     unique_key='cv_id', 
     sort='cv_tstamp', 
     dist='cv_id', 
