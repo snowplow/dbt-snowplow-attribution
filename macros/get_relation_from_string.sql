@@ -10,7 +10,11 @@ and var('snowplow__conversions_source'). */
 
 {% macro get_relation_from_string(full_table_reference) %}
 
-  {% set full_table_reference_without_quotes = full_table_reference | replace("`", "") | replace('"', '') %}
+  {% if not execute %}
+    {{ return(none) }}
+  {% endif %}
+
+  {% set full_table_reference_without_quotes = (full_table_reference | string) | replace("`", "") | replace('"', '') | trim %}
   {% set parts = full_table_reference_without_quotes.split('.') %}
   
   {% if parts | length == 3 %}
@@ -19,7 +23,7 @@ and var('snowplow__conversions_source'). */
     {% set table = parts[2] %}
   
   {% elif parts | length == 2 %}
-    {% set database = target.database %}
+    {% set database = target.catalog if target.type == 'databricks' and target.catalog is defined and target.catalog else target.database %}
     {% set schema = parts[0] %}
     {% set table = parts[1] %}
     
@@ -37,6 +41,8 @@ and var('snowplow__conversions_source'). */
     
   {% if relation %}
     {{ return(relation) }}
+  {% else %}
+    {{ return(none) }}
   {% endif %}
 
 {% endmacro %}

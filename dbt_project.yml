@@ -2,7 +2,7 @@ name: 'snowplow_attribution'
 version: '1.0.1'
 config-version: 2
 
-require-dbt-version: [">=1.10.6", "<2.0.0"]
+require-dbt-version: [">=1.10.6", "<3.0.0"]
 
 profile: 'default'
 
@@ -57,10 +57,11 @@ vars:
 
 on-run-start:
   - "{{ snowplow_utils.license_check(var('snowplow__license_accepted')) }}"
-  - "{{ create_udfs() }}"
+  - "{{ snowplow_utils.check_dbt_v2_support(package_name='snowplow_attribution', manifest_relation=ref('snowplow_attribution_incremental_manifest'), supported_warehouses=['snowflake', 'bigquery', 'databricks', 'redshift'], source_catalog=var('snowplow__databricks_catalog', 'hive_metastore')) }}"
+  - "{{ snowplow_attribution.create_udfs() }}"
 
 on-run-end:
-  - "{{ snowplow_utils.grant_usage_on_schemas_built_into(var('snowplow__grant_schemas', true)) }}"
+  - "{{ snowplow_utils.grant_usage_on_schemas_built_into(var('snowplow__grant_schema_usage', true) and var('snowplow__grant_schemas', true)) }}"
 
 
 models:

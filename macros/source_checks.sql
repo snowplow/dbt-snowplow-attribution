@@ -6,8 +6,12 @@
 
 {% macro default__source_checks() %}
 
-  {% set conversions_source_relation = snowplow_attribution.get_relation_from_string(var('snowplow__conversions_source', '')) | default(source('derived', 'snowplow_unified_conversions')) %}
-  {% set conversion_path_source_relation = snowplow_attribution.get_relation_from_string(var('snowplow__conversion_path_source', '')) | default(source('derived', 'snowplow_unified_views')) %}
+  {% if not execute %}
+    {{ return('') }}
+  {% endif %}
+
+  {% set conversions_source_relation = snowplow_attribution.get_relation_from_string(var('snowplow__conversions_source', '')) | default(source('derived', 'snowplow_unified_conversions'), true) %}
+  {% set conversion_path_source_relation = snowplow_attribution.get_relation_from_string(var('snowplow__conversion_path_source', '')) | default(source('derived', 'snowplow_unified_views'), true) %}
   {%- set __, last_cv_tstamp = snowplow_utils.return_limits_from_model(conversions_source_relation,'cv_tstamp','cv_tstamp',true) %}
   {%- set __, last_path_tstamp = snowplow_utils.return_limits_from_model(conversion_path_source_relation,'start_tstamp','start_tstamp',true) %}
   {%- set __, last_processed_cv_tstamp = snowplow_utils.return_limits_from_model(this,'cv_tstamp','cv_tstamp',true) %}
@@ -33,7 +37,7 @@
   {% set result = run_query(query) %}
 
   {% if execute %}
-    {% set is_below_limit = result[0][0] %}
+    {% set is_below_limit = result.rows[0][0] %}
     {% if is_below_limit == True %}
       {{ exceptions.raise_compiler_error("Snowplow Error: The timestamp of the last visit in the path source: " ~ last_path_tstamp ~ 
       " plus the snowplow__path_lookback_days " ~ var('snowplow__path_lookback_days') ~ " is lower than the timestamp of the last conversion in the conversion source" ~ last_cv_tstamp ~ 
